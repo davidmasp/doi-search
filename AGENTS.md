@@ -9,6 +9,7 @@ Core source files live at the repository root:
 - `main.ts`: plugin commands and Obsidian integration
 - `utils.ts`: provider/API helpers
 - `templates.ts`: article-note template fallback
+- `progress.ts`: progress notice for `DOI list search`
 - `manifest.json`: Obsidian plugin metadata
 
 ## Development

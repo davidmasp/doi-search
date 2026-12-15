@@ -6,8 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Added
+- Progress notice for `DOI list search` that shows the overall count and each DOI as waiting, processing, created, not created, or failed, then a summary. It works on mobile, and hiding it does not stop the search.
+
 ### Fixed
 - DOI notes for Science papers now use the journal name `Science` in `{{journal}}`, the fallback template's journal link, and the note filename, instead of `Science(newYork,N.y.)` derived from Europe PMC's `Science (New York, N.Y.)` title.
+- `DOI list search` no longer aborts the whole list when one DOI throws (for example, on a Europe PMC HTTP 503 or a network error). That DOI is reported as failed, the remaining DOIs are still processed, and links for the notes that were created are still inserted.
 
 ## [1.2.0] - 2026-10-18
 ### Added

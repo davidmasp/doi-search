@@ -18,7 +18,7 @@ Uses the current note filename as gene symbol, queries HGNC, and inserts a small
 Looks up the selected DOI in Europe PMC, builds a paper note from a template, creates a new file, and replaces the selected DOI with a wiki-link to the created note. If Europe PMC has no record yet (common for very recently published articles), the lookup falls back to Crossref.
 
 4. `DOI list search`
-Processes a selected newline-separated DOI list through the same workflow as `DOI search` (including the Crossref fallback), then replaces the original list with the created wiki-links.
+Processes a selected newline-separated DOI list through the same workflow as `DOI search` (including the Crossref fallback), then replaces the original list with the created wiki-links. While it runs, a progress notice shows the overall count and marks each DOI as waiting, processing, created, not created, or failed (with a short reason). It ends with a summary, which stays until clicked if any DOI was not created. Clicking the progress notice hides it without stopping the search, and a DOI that fails (for example, on a temporary Europe PMC error) does not stop the rest of the list.
 
 5. `URL DOI search`
 Fetches the selected URL, extracts a DOI from publisher metadata or page text, then runs the same workflow as `DOI search` (including the Crossref fallback).

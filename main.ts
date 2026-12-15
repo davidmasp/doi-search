@@ -3,6 +3,7 @@ import { TFile, App, Editor, MarkdownEditView, MarkdownView, Modal, Notice, Plug
 import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchCrossrefWork, parseArxivXML } from './utils';
 import type { PaperMetadata } from './utils';
 import { generateArticleTemplate, generateGeneTemplate } from './templates';
+import { DoiListProgress } from './progress';
 
 // Remember to rename these classes and interfaces!
 
@@ -466,20 +467,40 @@ export default class MyPlugin extends Plugin {
 		}
 
 		const links: string[] = [];
+		// Shown before the first lookup and always finished, so it can never be
+		// left reporting a DOI as processing.
+		const progress = new DoiListProgress(dois);
 
-		for (const doi of dois) {
-			let replacement: string | null = null;
-			const captureEditor = {
-				replaceSelection: (text: string) => {
-					replacement = text;
+		try {
+			for (const [index, doi] of dois.entries()) {
+				progress.markProcessing(index);
+
+				let replacement: string | null = null;
+				const captureEditor = {
+					replaceSelection: (text: string) => {
+						replacement = text;
+					}
+				} as Editor;
+
+				try {
+					await this.createArticleFromDoi(doi, captureEditor);
+				} catch (error) {
+					// requestUrl throws on HTTP errors (such as a Europe PMC 503) and on
+					// network failures. Report this DOI and continue with the rest.
+					console.error(`DOI list search: could not process DOI "${doi}".`, error);
+					progress.markFailed(index, error);
+					continue;
 				}
-			} as Editor;
 
-			await this.createArticleFromDoi(doi, captureEditor);
-
-			if (replacement) {
-				links.push(replacement);
+				if (replacement) {
+					links.push(replacement);
+					progress.markCreated(index);
+				} else {
+					progress.markNotCreated(index);
+				}
 			}
+		} finally {
+			progress.finish();
 		}
 
 		if (links.length === 0) {
