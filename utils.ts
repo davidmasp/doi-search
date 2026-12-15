@@ -78,7 +78,26 @@ export interface PaperMetadata {
     source: string;
 }
 
+// Journal names that replace the generic normalization below for specific raw
+// provider titles. Titles are compared ignoring case and whitespace, so adding
+// an override is a one-line [raw title, journal name] entry.
+const JOURNAL_NAME_OVERRIDES: Array<[rawTitle: string, journalName: string]> = [
+    // Europe PMC returns the NLM catalog title for Science.
+    ["Science (New York, N.Y.)", "Science"]
+];
+
+function journalTitleKey(value: string): string {
+    return value.replace(/\s+/g, "").toLowerCase();
+}
+
 function normalizeJournalName(value: string): string {
+    const key = journalTitleKey(value);
+    for (const [rawTitle, journalName] of JOURNAL_NAME_OVERRIDES) {
+        if (journalTitleKey(rawTitle) === key) {
+            return journalName;
+        }
+    }
+
     return value
         .split(" ")
         .map((word: string) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())

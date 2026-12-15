@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- DOI notes for Science papers now use the journal name `Science` in `{{journal}}`, the fallback template's journal link, and the note filename, instead of `Science(newYork,N.y.)` derived from Europe PMC's `Science (New York, N.Y.)` title.
 
 ## [1.2.0] - 2026-10-18
 ### Added
