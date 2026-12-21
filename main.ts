@@ -1,5 +1,5 @@
 
-import { TFile, App, Editor, MarkdownEditView, Modal, Notice, Plugin, PluginSettingTab, Setting, requestUrl } from 'obsidian';
+import { TFile, App, Editor, Modal, Notice, Plugin, PluginSettingTab, Setting, normalizePath, requestUrl } from 'obsidian';
 import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchCrossrefWork, parseArxivXML } from './utils';
 import type { PaperMetadata } from './utils';
 import { generateArticleTemplate } from './templates';
@@ -34,7 +34,7 @@ export default class DoiSearchPlugin extends Plugin {
 		this.addCommand({
 			id: 'retrieve-doi-info',
 			name: 'DOI search',
-			editorCallback: async (editor: Editor, view: MarkdownEditView) => {
+			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 				await this.createArticleFromDoi(selection, editor);
 			}
@@ -43,7 +43,7 @@ export default class DoiSearchPlugin extends Plugin {
 		this.addCommand({
 			id: 'retrieve-doi-list-info',
 			name: 'DOI list search',
-			editorCallback: async (editor: Editor, view: MarkdownEditView) => {
+			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 				await this.createEuropePmcArticlesFromDoiList(selection, editor);
 			}
@@ -52,7 +52,7 @@ export default class DoiSearchPlugin extends Plugin {
 		this.addCommand({
 			id: 'retrieve-url-doi-info',
 			name: 'URL DOI search',
-			editorCallback: async (editor: Editor, view: MarkdownEditView) => {
+			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection().trim();
 
 				try {
@@ -74,7 +74,7 @@ export default class DoiSearchPlugin extends Plugin {
 		this.addCommand({
 			id: 'retrieve-arxiv-info',
 			name: 'Arxiv search',
-			editorCallback: async (editor: Editor, view: MarkdownEditView) => {
+			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 
 				const query_url = `https://export.arxiv.org/api/query?id_list=${selection}`;
@@ -101,7 +101,7 @@ export default class DoiSearchPlugin extends Plugin {
 					summary
 				)
 
-				const folder = this.settings.newFilesFolder.replace(/\/+$/, '');
+				const folder = normalizePath(this.settings.newFilesFolder);
 				const rawSlug = `${authors.split(",")[0]} Arxiv ${year}`;
 				const slug = sanitizeFileNameSegment(rawSlug);
 				if (!slug) {
@@ -109,7 +109,7 @@ export default class DoiSearchPlugin extends Plugin {
 					return;
 				}
 				const fileName = `${slug}.md`;
-				const filePath = `${folder}/${fileName}`;
+				const filePath = folder && folder !== "/" ? `${folder}/${fileName}` : fileName;
 
 				// check if file exists in that specific path
 				const vault = this.app.vault;
@@ -128,6 +128,7 @@ export default class DoiSearchPlugin extends Plugin {
 				}
 
 				try {
+					if (!(await this.ensureOutputFolder(folder))) return;
 					await this.app.vault.create(filePath, articleTxt);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : String(error);
@@ -144,12 +145,12 @@ export default class DoiSearchPlugin extends Plugin {
 		this.addCommand({
 			id: 'retrieve-biorxiv-info',
 			name: 'Biorxiv search',
-			editorCallback: async (editor: Editor, view: MarkdownEditView) => {
+			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 
 				const query_url = `https://api.biorxiv.org/details/biorxiv/${selection}/na/json`;
-				const response = await fetch(query_url);
-				const data = await response.json();
+				const response = await requestUrl({ url: query_url, throw: false });
+				const data = response.json;
 
 				if (!data.collection || data.collection.length === 0) {
 					new ErrorNoPaperBiorxiv(this.app).open();
@@ -180,7 +181,7 @@ export default class DoiSearchPlugin extends Plugin {
 					doi
 				)
 
-				const folder = this.settings.newFilesFolder.replace(/\/+$/, '');
+				const folder = normalizePath(this.settings.newFilesFolder);
 				// Get first author's last name (authors are semicolon separated)
 				const firstAuthor = authors.split(";")[0].split(",")[0].trim();
 				const rawSlug = `${firstAuthor} Biorxiv ${year}`;
@@ -190,7 +191,7 @@ export default class DoiSearchPlugin extends Plugin {
 					return;
 				}
 				const fileName = `${slug}.md`;
-				const filePath = `${folder}/${fileName}`;
+				const filePath = folder && folder !== "/" ? `${folder}/${fileName}` : fileName;
 
 				// check if file exists in that specific path
 				const vault = this.app.vault;
@@ -209,6 +210,7 @@ export default class DoiSearchPlugin extends Plugin {
 				}
 
 				try {
+					if (!(await this.ensureOutputFolder(folder))) return;
 					await this.app.vault.create(filePath, articleTxt);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : String(error);
@@ -223,6 +225,32 @@ export default class DoiSearchPlugin extends Plugin {
 		});
 
 		this.addSettingTab(new DoiSearchSettingTab(this.app, this));
+	}
+
+	private async ensureOutputFolder(folder: string): Promise<boolean> {
+		if (!folder || folder === '/') return true;
+
+		const vault = this.app.vault;
+		let path = '';
+		for (const segment of folder.split('/')) {
+			path = path ? `${path}/${segment}` : segment;
+			let entry = await vault.adapter.stat(path);
+			if (!entry) {
+				try {
+					await vault.createFolder(path);
+					continue;
+				} catch (error) {
+					// Another command may have created this segment while we waited.
+					entry = await vault.adapter.stat(path);
+					if (!entry) throw error;
+				}
+			}
+			if (entry.type === 'file') {
+				new Notice(`Cannot create article note because "${path}" is a file. Choose a folder in DOI Search settings.`);
+				return false;
+			}
+		}
+		return true;
 	}
 
 	async createArticleFromDoi(doiInput: string, editor: Editor) {
@@ -283,7 +311,7 @@ export default class DoiSearchPlugin extends Plugin {
 			metadata.doi
 		)
 
-		const folder = this.settings.newFilesFolder.replace(/\/+$/, '');
+		const folder = normalizePath(this.settings.newFilesFolder);
 		const rawSlug = `${metadata.firstAuthorLastname} ${metadata.journal} ${metadata.year}`;
 		const slug = sanitizeFileNameSegment(rawSlug);
 		if (!slug) {
@@ -291,7 +319,7 @@ export default class DoiSearchPlugin extends Plugin {
 			return;
 		}
 		const fileName = `${slug}.md`;
-		const filePath = `${folder}/${fileName}`;
+		const filePath = folder && folder !== "/" ? `${folder}/${fileName}` : fileName;
 
 		// check if file exists in that specific path
 		const vault = this.app.vault;
@@ -310,6 +338,7 @@ export default class DoiSearchPlugin extends Plugin {
 		}
 
 		try {
+			if (!(await this.ensureOutputFolder(folder))) return;
 			await this.app.vault.create(filePath, articleTxt);
 		} catch (error) {
 			const errorMessage = error instanceof Error ? error.message : String(error);

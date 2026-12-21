@@ -32,6 +32,8 @@ The plugin adds a settings tab with:
 - `New files`: folder where article notes are created (default: `articles`)
 - `Template file path`: vault path to the article template (default: `templates/article-template.md`)
 
+Article commands create the output folder and any missing parent folders on first use. Leave `New files` empty or enter `/` to save notes at the vault root.
+
 ## Template placeholders
 
 When creating article files, the plugin reads `Template file path` and replaces these placeholders:
@@ -67,7 +69,7 @@ Every command needs network access. A command sends only the selected text (or t
 | `DOI list search` | Each DOI in the selected list, one request at a time | Same as `DOI search`: Europe PMC first, then Crossref for any DOI Europe PMC has no record of. |
 | `URL DOI search` | The selected URL | The plugin first requests the URL directly from its own host (for example, the publisher's site), using a browser-like `User-Agent`, and extracts the DOI from the page locally. The extracted DOI then goes to Europe PMC and, if needed, Crossref, as in `DOI search`. |
 | `Arxiv search` | The selected arXiv ID | [arXiv API](https://info.arxiv.org/help/api/index.html) (`export.arxiv.org/api/query`). |
-| `Biorxiv search` | The selected DOI | [bioRxiv API](https://api.biorxiv.org) (`api.biorxiv.org/details/biorxiv/<doi>`). |
+| `Biorxiv search` | The selected DOI | [bioRxiv API](https://api.biorxiv.org) (`api.biorxiv.org/details/biorxiv/<doi>`), via Obsidian's HTTP API. |
 
 Links in created notes, such as `doi.org` and the full-text links returned by Europe PMC, are only opened if you click them.
 
