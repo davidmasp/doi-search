@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Changed
+- Clarified that DOI Search contributions use the MIT License and preserved the Obsidian Sample Plugin license in the third-party notices.
 - Renamed the plugin to **DOI Search**. The manifest ID changed from `obsidian-genes` to `doi-search`, so Obsidian installs it as a new plugin in `.obsidian/plugins/doi-search/`. `just localbuild` now installs there, and the package metadata was updated to match. The README explains how to carry over `data.json` settings and hotkeys from the old ID.
 - Settings now load only `newFilesFolder` and `templatePath`. Gene-only keys in a `data.json` copied from the old plugin are ignored and removed on the next save.
 - Aligned `package.json`'s version with the manifest (`1.2.0`) so `npm version` bumps from the real plugin version.
