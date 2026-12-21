@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.3.0] - 2026-12-21
+### Added
+- README "Network requests" section listing what each command sends and to which service.
+- Progress notice for `DOI list search` that shows the overall count and each DOI as waiting, processing, created, not created, or failed, then a summary. It works on mobile, and hiding it does not stop the search.
+
 ### Changed
 - Clarified that DOI Search contributions use the MIT License and preserved the Obsidian Sample Plugin license in the third-party notices.
 - Renamed the plugin to **DOI Search**. The manifest ID changed from `obsidian-genes` to `doi-search`, so Obsidian installs it as a new plugin in `.obsidian/plugins/doi-search/`. `just localbuild` now installs there, and the package metadata was updated to match. The README explains how to carry over `data.json` settings and hotkeys from the old ID.
@@ -18,10 +24,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Leftover sample-plugin code: the "Genes" ribbon icon and its placeholder notice, the placeholder status bar text, and the five-minute `setInterval` console log.
 - Routine debug `console.log` output (note paths and file names, vault file counts, DOIs being processed, and Europe PMC full-text URLs). Actionable errors are still logged with `console.error`/`console.warn` and still shown in a notice or dialog.
 - The empty sample-plugin `styles.css`. The plugin ships no CSS.
-
-### Added
-- README "Network requests" section listing what each command sends and to which service.
-- Progress notice for `DOI list search` that shows the overall count and each DOI as waiting, processing, created, not created, or failed, then a summary. It works on mobile, and hiding it does not stop the search.
 
 ### Fixed
 - Article commands create missing output folders, including nested folders, before writing notes.

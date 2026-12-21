@@ -2,7 +2,7 @@
 
 Opinionated Obsidian plugin that creates paper notes from selected identifiers: DOIs, DOI lists, publisher URLs, arXiv IDs, and bioRxiv DOIs. 📄
 
-Current version: `1.2.0`
+Current version: `1.3.0`
 
 > DOI Search was previously called **Genes** (plugin ID `obsidian-genes`). The gene lookup commands now live in the separate [Gene Search](https://github.com/davidmasp/gene-search) plugin. If you used the old plugin, see [Migrating from the Genes plugin](#migrating-from-the-genes-plugin).
 
