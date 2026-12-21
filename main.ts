@@ -115,24 +115,20 @@ export default class DoiSearchPlugin extends Plugin {
 				const vault = this.app.vault;
 				const fileExists = await vault.adapter.exists(filePath);
 				if (fileExists) {
-					console.log(`File already exists at: ${filePath}`);
 					new ErrorArticleAlreadyExists(this.app, fileName).open();
 					return;
 				}
 
 				const all_files: TFile[] = await vault.getFiles();
-				console.log(all_files.length);
 				const vaultFileExists = all_files.some(file => file.basename === slug);
 				
 				if (vaultFileExists) {
-					console.log(`File already exists with basename: ${fileName}`);
 					new ErrorArticleAlreadyExistsInVault(this.app, fileName).open();
 					return;
 				}
 
 				try {
-					const fileobj: TFile = await this.app.vault.create(filePath, articleTxt);
-					console.log(`File created at: ${fileobj.path}`);
+					await this.app.vault.create(filePath, articleTxt);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : String(error);
 					new ErrorArticleCreation(this.app, errorMessage).open();
@@ -200,24 +196,20 @@ export default class DoiSearchPlugin extends Plugin {
 				const vault = this.app.vault;
 				const fileExists = await vault.adapter.exists(filePath);
 				if (fileExists) {
-					console.log(`File already exists at: ${filePath}`);
 					new ErrorArticleAlreadyExists(this.app, fileName).open();
 					return;
 				}
 
 				const all_files: TFile[] = await vault.getFiles();
-				console.log(all_files.length);
 				const vaultFileExists = all_files.some(file => file.basename === slug);
 				
 				if (vaultFileExists) {
-					console.log(`File already exists with basename: ${fileName}`);
 					new ErrorArticleAlreadyExistsInVault(this.app, fileName).open();
 					return;
 				}
 
 				try {
-					const fileobj: TFile = await this.app.vault.create(filePath, articleTxt);
-					console.log(`File created at: ${fileobj.path}`);
+					await this.app.vault.create(filePath, articleTxt);
 				} catch (error) {
 					const errorMessage = error instanceof Error ? error.message : String(error);
 					new ErrorArticleCreation(this.app, errorMessage).open();
@@ -279,8 +271,6 @@ export default class DoiSearchPlugin extends Plugin {
 	}
 
 	async writeArticleNote(metadata: PaperMetadata, editor: Editor) {
-		console.log(`Creating article note from ${metadata.source} metadata for DOI ${metadata.doi}`);
-
 		const articleTxt = await generateArticleTemplate(
 			this.app.vault,
 			this.settings.templatePath,
@@ -307,24 +297,20 @@ export default class DoiSearchPlugin extends Plugin {
 		const vault = this.app.vault;
 		const fileExists = await vault.adapter.exists(filePath);
 		if (fileExists) {
-			console.log(`File already exists at: ${filePath}`);
 			new ErrorArticleAlreadyExists(this.app, fileName).open();
 			return;
 		}
 
 		const all_files: TFile[] = await vault.getFiles();
-		console.log(all_files.length);
 		const vaultFileExists = all_files.some(file => file.basename === slug);
 		
 		if (vaultFileExists) {
-			console.log(`File already exists with basename: ${fileName}`);
 			new ErrorArticleAlreadyExistsInVault(this.app, fileName).open();
 			return;
 		}
 
 		try {
-			const fileobj: TFile = await this.app.vault.create(filePath, articleTxt);
-			console.log(`File created at: ${fileobj.path}`);
+			await this.app.vault.create(filePath, articleTxt);
 		} catch (error) {
 			const errorMessage = error instanceof Error ? error.message : String(error);
 			new ErrorArticleCreation(this.app, errorMessage).open();

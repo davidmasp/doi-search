@@ -133,7 +133,6 @@ export function generateMasterLink(result: any): string {
     if (!firstUrl) {
         return "";
     }
-    console.log("First URL:", firstUrl);
     return `${firstUrl.url}`;
 }
 

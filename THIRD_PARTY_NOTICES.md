@@ -8,7 +8,7 @@ The notice below applies to the upstream material retained in:
 
 - Build and versioning files: `esbuild.config.mjs`, `version-bump.mjs`, and `tsconfig.json`.
 - Repository configuration: `.editorconfig`, `.eslintignore`, `.eslintrc`, `.gitignore`, and `.npmrc`.
-- Plugin scaffolding: `main.ts`, `manifest.json`, `package.json`, `styles.css`, and `versions.json`.
+- Plugin scaffolding: `main.ts`, `manifest.json`, `package.json`, and `versions.json`. (The template's `styles.css` was removed.)
 
 This is the notice included with the template in the initial DOI Search commit.
 See the [upstream license](https://github.com/obsidianmd/obsidian-sample-plugin/blob/master/LICENSE).

@@ -10,11 +10,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Clarified that DOI Search contributions use the MIT License and preserved the Obsidian Sample Plugin license in the third-party notices.
 - Renamed the plugin to **DOI Search**. The manifest ID changed from `obsidian-genes` to `doi-search`, so Obsidian installs it as a new plugin in `.obsidian/plugins/doi-search/`. `just localbuild` now installs there, and the package metadata was updated to match. The README explains how to carry over `data.json` settings and hotkeys from the old ID.
 - Settings now load only `newFilesFolder` and `templatePath`. Gene-only keys in a `data.json` copied from the old plugin are ignored and removed on the next save.
+- `manifest.json`'s `authorUrl` now points to https://github.com/davidmasp instead of the sample plugin's https://obsidian.md.
 - Aligned `package.json`'s version with the manifest (`1.2.0`) so `npm version` bumps from the real plugin version.
 
 ### Removed
 - `Search selected gene` and `Complete gene card` commands, the `Number of results` and `Gene template file path` settings, the gene-card template, and all Clinical Tables and HGNC requests. These moved to the standalone [Gene Search](https://github.com/davidmasp/gene-search) plugin (`gene-search`).
 - Leftover sample-plugin code: the "Genes" ribbon icon and its placeholder notice, the placeholder status bar text, and the five-minute `setInterval` console log.
+- Routine debug `console.log` output (note paths and file names, vault file counts, DOIs being processed, and Europe PMC full-text URLs). Actionable errors are still logged with `console.error`/`console.warn` and still shown in a notice or dialog.
+- The empty sample-plugin `styles.css`. The plugin ships no CSS.
 
 ### Added
 - README "Network requests" section listing what each command sends and to which service.
