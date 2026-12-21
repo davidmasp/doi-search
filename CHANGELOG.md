@@ -6,7 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Changed
+- Renamed the plugin to **DOI Search**. The manifest ID changed from `obsidian-genes` to `doi-search`, so Obsidian installs it as a new plugin in `.obsidian/plugins/doi-search/`. `just localbuild` now installs there, and the package metadata was updated to match. The README explains how to carry over `data.json` settings and hotkeys from the old ID.
+- Settings now load only `newFilesFolder` and `templatePath`. Gene-only keys in a `data.json` copied from the old plugin are ignored and removed on the next save.
+- Aligned `package.json`'s version with the manifest (`1.2.0`) so `npm version` bumps from the real plugin version.
+
+### Removed
+- `Search selected gene` and `Complete gene card` commands, the `Number of results` and `Gene template file path` settings, the gene-card template, and all Clinical Tables and HGNC requests. These moved to the standalone [Gene Search](https://github.com/davidmasp/gene-search) plugin (`gene-search`).
+- Leftover sample-plugin code: the "Genes" ribbon icon and its placeholder notice, the placeholder status bar text, and the five-minute `setInterval` console log.
+
 ### Added
+- README "Network requests" section listing what each command sends and to which service.
 - Progress notice for `DOI list search` that shows the overall count and each DOI as waiting, processing, created, not created, or failed, then a summary. It works on mobile, and hiding it does not stop the search.
 
 ### Fixed

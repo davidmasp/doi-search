@@ -1,9 +1,9 @@
 {
-	"id": "obsidian-genes",
-	"name": "Genes",
+	"id": "doi-search",
+	"name": "DOI Search",
 	"version": "1.2.0",
 	"minAppVersion": "0.15.0",
-	"description": "Gene lookup and paper-note generation from DOI, arXiv, and bioRxiv identifiers.",
+	"description": "Create paper notes from selected DOIs, DOI lists, publisher URLs, arXiv IDs, and bioRxiv DOIs.",
 	"author": "David Mas-Ponte",
 	"authorUrl": "https://obsidian.md",
 	"isDesktopOnly": false

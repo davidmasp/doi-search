@@ -2,7 +2,7 @@
 
 ## Project
 
-Obsidian Genes is an Obsidian plugin for gene lookup and paper-note generation from selected DOI, URL, arXiv, and bioRxiv identifiers.
+DOI Search (plugin ID `doi-search`, formerly Genes / `obsidian-genes`) is an Obsidian plugin for paper-note generation from selected DOI, DOI list, URL, arXiv, and bioRxiv identifiers. The gene lookup commands moved to the separate Gene Search plugin (`davidmasp/gene-search`, local checkout `~/code/gene-search`); do not add gene features here.
 
 Core source files live at the repository root:
 
@@ -17,11 +17,12 @@ Core source files live at the repository root:
 - Install dependencies with `npm install`.
 - Build with `npm run build`.
 - Use `npm run dev` for watch mode.
-- Use `just localbuild` to build and copy the plugin into the configured local Obsidian vault.
+- Use `just localbuild` to build and copy the plugin into `${VAULT}/.obsidian/plugins/doi-search/` (`VAULT` comes from `.env`).
 
 ## Documentation
 
 - Project documentation lives in `README.md`.
+- Keep the README's "Network requests" section in sync whenever a command adds, removes, or changes a remote request.
 
 ## Commits
 
