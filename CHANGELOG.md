@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.1] - 2026-12-22
+### Changed
+- Renamed three commands so they no longer repeat the plugin name, which Obsidian already shows in the command palette: `DOI search` is now `Search`, `DOI list search` is now `List search`, and `URL DOI search` is now `URL search`. Command IDs are unchanged, so custom hotkeys keep working.
+- The plugin is now marked as desktop only (`isDesktopOnly: true`), because it has not been tested on mobile.
+- The minimum Obsidian version is now `1.16.1` (was `0.15.0`).
+
 ## [1.3.0] - 2026-12-21
 ### Added
 - README "Network requests" section listing what each command sends and to which service.

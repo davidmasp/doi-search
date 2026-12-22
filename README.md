@@ -2,7 +2,9 @@
 
 Opinionated Obsidian plugin that creates paper notes from selected identifiers: DOIs, DOI lists, publisher URLs, arXiv IDs, and bioRxiv DOIs. 📄
 
-Current version: `1.3.0`
+Current version: `1.3.1`
+
+Requires Obsidian `1.16.1` or later on desktop. Mobile is not supported.
 
 > DOI Search was previously called **Genes** (plugin ID `obsidian-genes`). The gene lookup commands now live in the separate [Gene Search](https://github.com/davidmasp/gene-search) plugin. If you used the old plugin, see [Migrating from the Genes plugin](#migrating-from-the-genes-plugin).
 
@@ -10,14 +12,14 @@ Current version: `1.3.0`
 
 The plugin provides 5 editor commands:
 
-1. `DOI search`
+1. `Search`
 Looks up the selected DOI in Europe PMC, builds a paper note from a template, creates a new file, and replaces the selected DOI with a wiki-link to the created note. If Europe PMC has no record yet (common for very recently published articles), the lookup falls back to Crossref.
 
-2. `DOI list search`
-Processes a selected newline-separated DOI list through the same workflow as `DOI search` (including the Crossref fallback), then replaces the original list with the created wiki-links. While it runs, a progress notice shows the overall count and marks each DOI as waiting, processing, created, not created, or failed (with a short reason). It ends with a summary, which stays until clicked if any DOI was not created. Clicking the progress notice hides it without stopping the search, and a DOI that fails (for example, on a temporary Europe PMC error) does not stop the rest of the list.
+2. `List search`
+Processes a selected newline-separated DOI list through the same workflow as `Search` (including the Crossref fallback), then replaces the original list with the created wiki-links. While it runs, a progress notice shows the overall count and marks each DOI as waiting, processing, created, not created, or failed (with a short reason). It ends with a summary, which stays until clicked if any DOI was not created. Clicking the progress notice hides it without stopping the search, and a DOI that fails (for example, on a temporary Europe PMC error) does not stop the rest of the list.
 
-3. `URL DOI search`
-Fetches the selected URL, extracts a DOI from publisher metadata or page text, then runs the same workflow as `DOI search` (including the Crossref fallback).
+3. `URL search`
+Fetches the selected URL, extracts a DOI from publisher metadata or page text, then runs the same workflow as `Search` (including the Crossref fallback).
 
 4. `Arxiv search`
 Looks up the selected arXiv ID via arXiv API, builds a paper note from a template, creates a new file, and replaces the selected ID with a wiki-link.
@@ -65,9 +67,9 @@ Every command needs network access. A command sends only the selected text (or t
 
 | Command | What leaves your vault | Where it goes |
 | --- | --- | --- |
-| `DOI search` | The selected DOI | [Europe PMC](https://europepmc.org) REST search (`www.ebi.ac.uk/europepmc/webservices/rest/search`). If Europe PMC has no record, the same DOI is sent to the [Crossref](https://www.crossref.org) REST API (`api.crossref.org/works/<doi>`). |
-| `DOI list search` | Each DOI in the selected list, one request at a time | Same as `DOI search`: Europe PMC first, then Crossref for any DOI Europe PMC has no record of. |
-| `URL DOI search` | The selected URL | The plugin first requests the URL directly from its own host (for example, the publisher's site), using a browser-like `User-Agent`, and extracts the DOI from the page locally. The extracted DOI then goes to Europe PMC and, if needed, Crossref, as in `DOI search`. |
+| `Search` | The selected DOI | [Europe PMC](https://europepmc.org) REST search (`www.ebi.ac.uk/europepmc/webservices/rest/search`). If Europe PMC has no record, the same DOI is sent to the [Crossref](https://www.crossref.org) REST API (`api.crossref.org/works/<doi>`). |
+| `List search` | Each DOI in the selected list, one request at a time | Same as `Search`: Europe PMC first, then Crossref for any DOI Europe PMC has no record of. |
+| `URL search` | The selected URL | The plugin first requests the URL directly from its own host (for example, the publisher's site), using a browser-like `User-Agent`, and extracts the DOI from the page locally. The extracted DOI then goes to Europe PMC and, if needed, Crossref, as in `Search`. |
 | `Arxiv search` | The selected arXiv ID | [arXiv API](https://info.arxiv.org/help/api/index.html) (`export.arxiv.org/api/query`). |
 | `Biorxiv search` | The selected DOI | [bioRxiv API](https://api.biorxiv.org) (`api.biorxiv.org/details/biorxiv/<doi>`), via Obsidian's HTTP API. |
 

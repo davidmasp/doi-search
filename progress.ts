@@ -43,7 +43,7 @@ const SUCCESS_SUMMARY_DURATION_MS = 10000;
 const MAX_REASON_LENGTH = 80;
 
 /**
- * Progress indicator for `DOI list search`. It is a persistent Notice (status
+ * Progress indicator for `List search`. It is a persistent Notice (status
  * bar items do not work on mobile), updated as each DOI starts and finishes,
  * and replaced by a summary notice when the search is over.
  *

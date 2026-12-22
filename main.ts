@@ -33,7 +33,7 @@ export default class DoiSearchPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'retrieve-doi-info',
-			name: 'DOI search',
+			name: 'Search',
 			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 				await this.createArticleFromDoi(selection, editor);
@@ -42,7 +42,7 @@ export default class DoiSearchPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'retrieve-doi-list-info',
-			name: 'DOI list search',
+			name: 'List search',
 			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection();
 				await this.createEuropePmcArticlesFromDoiList(selection, editor);
@@ -51,7 +51,7 @@ export default class DoiSearchPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'retrieve-url-doi-info',
-			name: 'URL DOI search',
+			name: 'URL search',
 			editorCallback: async (editor: Editor) => {
 				const selection = editor.getSelection().trim();
 
@@ -366,7 +366,7 @@ export default class DoiSearchPlugin extends Plugin {
 			});
 
 		if (dois.length === 0) {
-			new Notice('Select one DOI per line before running DOI list search.');
+			new Notice('Select one DOI per line before running List search.');
 			return;
 		}
 
