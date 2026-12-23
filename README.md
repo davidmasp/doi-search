@@ -129,8 +129,12 @@ just localbuild
 - DOI lookups prefer Europe PMC and fall back to Crossref when Europe PMC has not indexed the DOI yet. Crossref often has no abstract for Cell/Elsevier articles, so the note's abstract can be empty on the fallback path, and its link chain is shorter than Europe PMC's.
 - This plugin is intentionally tailored for a specific research workflow, not a general-purpose literature manager. 🔬
 
+## Contributing
+
+DOI Search does not accept outside contributions, but you are welcome to fork it. See [Contributing](CONTRIBUTING.md) for details.
+
 ## License
 
-DOI Search contributions are licensed under the [MIT License](LICENSE).
+DOI Search is licensed under the [MIT License](LICENSE).
 Material from the Obsidian Sample Plugin is covered by the terms in
 [Third-party notices](THIRD_PARTY_NOTICES.md).
