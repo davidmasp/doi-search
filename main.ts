@@ -1,7 +1,7 @@
 
 import { TFile, App, Editor, Modal, Notice, Plugin, PluginSettingTab, Setting, normalizePath, requestUrl } from 'obsidian';
 import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchCrossrefWork, parseArxivXML } from './utils';
-import type { PaperMetadata } from './utils';
+import type { BiorxivDetailsResponse, EuropePmcSearchResponse, PaperMetadata } from './utils';
 import { generateArticleTemplate } from './templates';
 import { DoiListProgress } from './progress';
 
@@ -150,7 +150,7 @@ export default class DoiSearchPlugin extends Plugin {
 
 				const query_url = `https://api.biorxiv.org/details/biorxiv/${selection}/na/json`;
 				const response = await requestUrl({ url: query_url, throw: false });
-				const data = response.json;
+				const data = response.json as BiorxivDetailsResponse;
 
 				if (!data.collection || data.collection.length === 0) {
 					new ErrorNoPaperBiorxiv(this.app).open();
@@ -270,7 +270,7 @@ export default class DoiSearchPlugin extends Plugin {
 		Object.keys(params).forEach(key => url.searchParams.append(key, params[key]));
 
 		const response = await requestUrl({ url: url.toString() });
-		const data = response.json;
+		const data = response.json as EuropePmcSearchResponse;
 
 		if (data.hitCount > 1) {
 			new ErrorUnexpectedEuropePmcHits(this.app, data.hitCount).open();
@@ -419,7 +419,9 @@ export default class DoiSearchPlugin extends Plugin {
 		// Keep only DOI Search's own keys. A data.json copied from the old
 		// obsidian-genes plugin also holds gene-only keys, which are dropped here
 		// and disappear from disk on the next save.
-		const saved = (await this.loadData()) ?? {};
+		// loadData() returns whatever data.json holds; read it as possibly
+		// partial settings and fall back to the defaults key by key.
+		const saved = ((await this.loadData()) ?? {}) as Partial<DoiSearchSettings>;
 		this.settings = {
 			newFilesFolder: saved.newFilesFolder ?? DEFAULT_SETTINGS.newFilesFolder,
 			templatePath: saved.templatePath ?? DEFAULT_SETTINGS.templatePath

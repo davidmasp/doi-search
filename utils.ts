@@ -65,6 +65,90 @@ export async function extractDoiFromUrl(url: string): Promise<string | null> {
     return extractDoiFromHtml(response.text);
 }
 
+// Response types cover only the fields this plugin reads. They describe JSON
+// from remote APIs, so most fields are optional or nullable and the code keeps
+// its fallbacks for missing values. Each response is typed once, where it
+// leaves requestUrl (whose `json` is `any`), without runtime validation, so
+// malformed responses fail the same way they did before these types existed.
+
+export interface EuropePmcAuthor {
+    lastName?: string | null;
+}
+
+export interface EuropePmcFullTextUrl {
+    site?: string | null;
+    documentStyle?: string | null;
+    url?: string | null;
+}
+
+export interface EuropePmcResult {
+    title?: string | null;
+    authorString?: string | null;
+    abstractText?: string | null;
+    doi?: string | null;
+    pubYear?: string | null;
+    authorList?: { author?: EuropePmcAuthor[] | null } | null;
+    journalInfo?: { journal?: { title?: string | null } | null } | null;
+    bookOrReportDetails?: { publisher?: string | null } | null;
+    fullTextUrlList?: { fullTextUrl?: EuropePmcFullTextUrl[] | null } | null;
+}
+
+// Europe PMC always returns hitCount and resultList for a search, even when
+// nothing matches.
+export interface EuropePmcSearchResponse {
+    hitCount: number;
+    resultList: { result: EuropePmcResult[] };
+}
+
+export interface CrossrefAuthor {
+    family?: string | null;
+    given?: string | null;
+    name?: string | null;
+    sequence?: string | null;
+}
+
+interface CrossrefDate {
+    "date-parts"?: Array<Array<number | null> | null> | null;
+}
+
+export interface CrossrefWork {
+    DOI?: string | null;
+    author?: Array<CrossrefAuthor | null> | null;
+    "container-title"?: string[] | null;
+    "short-container-title"?: string[] | null;
+    publisher?: string | null;
+    issued?: CrossrefDate | null;
+    published?: CrossrefDate | null;
+    "published-print"?: CrossrefDate | null;
+    resource?: { primary?: { URL?: string | null } | null } | null;
+    title?: string[] | null;
+    abstract?: string | null;
+}
+
+interface CrossrefWorkResponse {
+    message?: CrossrefWork | null;
+}
+
+export interface BiorxivPaper {
+    title?: string | null;
+    abstract?: string | null;
+    authors?: string | null;
+    doi?: string | null;
+    date?: string | null;
+}
+
+export interface BiorxivDetailsResponse {
+    collection?: BiorxivPaper[] | null;
+}
+
+export interface ArxivPaper {
+    title: string;
+    summary: string;
+    authors: string;
+    year: string;
+    id: string;
+}
+
 export interface PaperMetadata {
     masterLink: string;
     linkChain: string;
@@ -104,8 +188,8 @@ function normalizeJournalName(value: string): string {
         .join("");
 }
 
-export function extractPaperInfo(result: any): [string, string, string] {
-    const firstAuthor = result.authorList?.author?.[0] || {};
+export function extractPaperInfo(result: EuropePmcResult): [string, string, string] {
+    const firstAuthor: EuropePmcAuthor = result.authorList?.author?.[0] || {};
     let firstAuthorLastname = firstAuthor.lastName || "";
     if (!firstAuthorLastname) {
         firstAuthorLastname = (result.authorString || "").split(",")[0].split(" ").pop() || "";
@@ -121,22 +205,34 @@ export function extractPaperInfo(result: any): [string, string, string] {
     return [firstAuthorLastname, normalizeJournalName(journal), year];
 }
 
-export function generateLinkChain(result: any): string {
-    const linksArr = result.fullTextUrlList.fullTextUrl.map((i: any) =>
+// Europe PMC can omit fullTextUrlList. The note links have always required it,
+// so a result without it still throws a TypeError here, and List search still
+// reports that DOI as failed. Only the error message differs from the one the
+// JavaScript engine used to raise.
+function getFullTextUrls(result: EuropePmcResult): EuropePmcFullTextUrl[] {
+    const fullTextUrls = result.fullTextUrlList?.fullTextUrl;
+    if (!fullTextUrls) {
+        throw new TypeError("Europe PMC result has no full-text URL list");
+    }
+    return fullTextUrls;
+}
+
+export function generateLinkChain(result: EuropePmcResult): string {
+    const linksArr = getFullTextUrls(result).map((i) =>
         `[${i.site} ${i.documentStyle}](${i.url})`
     );
     return linksArr.join(" | ");
 }
 
-export function generateMasterLink(result: any): string {
-    const firstUrl = result.fullTextUrlList.fullTextUrl[0];
+export function generateMasterLink(result: EuropePmcResult): string {
+    const firstUrl = getFullTextUrls(result)[0];
     if (!firstUrl) {
         return "";
     }
     return `${firstUrl.url}`;
 }
 
-export function parseArxivXML(xml: string): any {
+export function parseArxivXML(xml: string): ArxivPaper | null {
     const parser = new DOMParser();
     const xmlDoc = parser.parseFromString(xml, "text/xml");
 
@@ -161,7 +257,7 @@ export function parseArxivXML(xml: string): any {
     };
 }
 
-export function buildEuropePmcMetadata(result: any, fallbackDoi: string): PaperMetadata {
+export function buildEuropePmcMetadata(result: EuropePmcResult, fallbackDoi: string): PaperMetadata {
     const [firstAuthorLastname, journal, year] = extractPaperInfo(result);
 
     return {
@@ -194,7 +290,7 @@ function stripMarkup(value: string): string {
         .trim();
 }
 
-function formatCrossrefAuthor(author: any): string {
+function formatCrossrefAuthor(author: CrossrefAuthor | null): string {
     const family = (author?.family || author?.name || "").trim();
     const given = (author?.given || "").trim();
 
@@ -209,7 +305,7 @@ function formatCrossrefAuthor(author: any): string {
     const initials = given
         .split(/[\s.-]+/)
         .filter(Boolean)
-        .map((part: string) => part.charAt(0).toUpperCase())
+        .map((part) => part.charAt(0).toUpperCase())
         .join("");
 
     return `${family} ${initials}`.trim();
@@ -217,7 +313,7 @@ function formatCrossrefAuthor(author: any): string {
 
 // Crossref registers DOIs at publication time, so it can resolve very recent
 // articles (e.g. new Cell/Elsevier issues) that Europe PMC has not indexed yet.
-export async function fetchCrossrefWork(doi: string): Promise<any | null> {
+export async function fetchCrossrefWork(doi: string): Promise<CrossrefWork | null> {
     try {
         const response = await requestUrl({
             url: `https://api.crossref.org/works/${encodeURIComponent(doi)}`,
@@ -226,7 +322,8 @@ export async function fetchCrossrefWork(doi: string): Promise<any | null> {
             }
         });
 
-        const message = response.json?.message;
+        const body = response.json as CrossrefWorkResponse | null | undefined;
+        const message = body?.message;
         if (message && message.DOI) {
             return message;
         }
@@ -238,9 +335,9 @@ export async function fetchCrossrefWork(doi: string): Promise<any | null> {
     }
 }
 
-export function buildCrossrefMetadata(message: any, fallbackDoi: string): PaperMetadata {
-    const authors: any[] = Array.isArray(message.author) ? message.author : [];
-    const firstAuthor = authors.find((author) => author?.sequence === "first") || authors[0] || {};
+export function buildCrossrefMetadata(message: CrossrefWork, fallbackDoi: string): PaperMetadata {
+    const authors = Array.isArray(message.author) ? message.author : [];
+    const firstAuthor: CrossrefAuthor = authors.find((author) => author?.sequence === "first") || authors[0] || {};
 
     const journal =
         message["container-title"]?.[0] ||
