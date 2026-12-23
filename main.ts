@@ -1,5 +1,6 @@
 
-import { TFile, App, Editor, Modal, Notice, Plugin, PluginSettingTab, Setting, normalizePath, requestUrl } from 'obsidian';
+import { TFile, App, Editor, Modal, Notice, Plugin, PluginSettingTab, normalizePath, requestUrl } from 'obsidian';
+import type { SettingDefinitionItem } from 'obsidian';
 import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchCrossrefWork, parseArxivXML } from './utils';
 import type { BiorxivDetailsResponse, EuropePmcSearchResponse, PaperMetadata } from './utils';
 import { generateArticleTemplate } from './templates';
@@ -17,7 +18,8 @@ const DEFAULT_SETTINGS: DoiSearchSettings = {
 
 function sanitizeFileNameSegment(value: string): string {
 	return value
-		.replace(/[\u0000-\u001f]/g, ' ')
+		// C0 control characters (U+0000 to U+001F) only; DEL and C1 (U+007F to U+009F) are kept.
+		.replace(/(?![\u007f-\u009f])\p{Cc}/gu, ' ')
 		.replace(/[\\/:]/g, ' ')
 		.replace(/\s+/g, ' ')
 		.replace(/^\.+/, '')
@@ -119,7 +121,7 @@ export default class DoiSearchPlugin extends Plugin {
 					return;
 				}
 
-				const all_files: TFile[] = await vault.getFiles();
+				const all_files: TFile[] = vault.getFiles();
 				const vaultFileExists = all_files.some(file => file.basename === slug);
 				
 				if (vaultFileExists) {
@@ -201,7 +203,7 @@ export default class DoiSearchPlugin extends Plugin {
 					return;
 				}
 
-				const all_files: TFile[] = await vault.getFiles();
+				const all_files: TFile[] = vault.getFiles();
 				const vaultFileExists = all_files.some(file => file.basename === slug);
 				
 				if (vaultFileExists) {
@@ -329,7 +331,7 @@ export default class DoiSearchPlugin extends Plugin {
 			return;
 		}
 
-		const all_files: TFile[] = await vault.getFiles();
+		const all_files: TFile[] = vault.getFiles();
 		const vaultFileExists = all_files.some(file => file.basename === slug);
 		
 		if (vaultFileExists) {
@@ -619,31 +621,23 @@ class DoiSearchSettingTab extends PluginSettingTab {
 		this.plugin = plugin;
 	}
 
-	display(): void {
-		const { containerEl } = this;
-
-		containerEl.empty();
-
-		new Setting(containerEl)
-			.setName('New files')
-			.setDesc('Path to create new article files')
-			.addText(text => text
-				.setPlaceholder('articles')
-				.setValue(this.plugin.settings.newFilesFolder)
-				.onChange(async (value) => {
-					this.plugin.settings.newFilesFolder = value;
-					await this.plugin.saveSettings();
-				}));
-
-		new Setting(containerEl)
-			.setName('Template file path')
-			.setDesc('Path to the template file in your vault (e.g., templates/article-template.md)')
-			.addText(text => text
-				.setPlaceholder('templates/article-template.md')
-				.setValue(this.plugin.settings.templatePath)
-				.onChange(async (value) => {
-					this.plugin.settings.templatePath = value;
-					await this.plugin.saveSettings();
-				}));
+	// Declarative settings (Obsidian 1.13.0+), indexed by Obsidian's settings
+	// search. Each control's key is a property of this.plugin.settings; the
+	// default PluginSettingTab read/write path updates it and calls saveData()
+	// on every change. display() is not implemented: Obsidian skips it when this
+	// returns definitions, and minAppVersion (1.16.1) is above 1.13.0.
+	getSettingDefinitions(): SettingDefinitionItem[] {
+		return [
+			{
+				name: 'New files',
+				desc: 'Path to create new article files',
+				control: { type: 'text', key: 'newFilesFolder', placeholder: 'articles' }
+			},
+			{
+				name: 'Template file path',
+				desc: 'Path to the template file in your vault (e.g., templates/article-template.md)',
+				control: { type: 'text', key: 'templatePath', placeholder: 'templates/article-template.md' }
+			}
+		];
 	}
 }

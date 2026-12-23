@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - `CONTRIBUTING.md`, stating that outside contributions (including pull requests) are not accepted for now and that forks are welcome, with what the licenses ask of a shared fork. The README links to it, and its License section now says DOI Search is licensed under the MIT License.
 
+### Changed
+- The `New files` and `Template file path` settings now appear in Obsidian's settings search. The settings tab uses Obsidian's declarative settings API; names, descriptions, defaults and stored values are unchanged.
+
 ## [1.3.1] - 2026-12-22
 ### Changed
 - Renamed three commands so they no longer repeat the plugin name, which Obsidian already shows in the command palette: `DOI search` is now `Search`, `DOI list search` is now `List search`, and `URL DOI search` is now `URL search`. Command IDs are unchanged, so custom hotkeys keep working.
