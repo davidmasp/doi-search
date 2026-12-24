@@ -1,8 +1,8 @@
 
 import { TFile, App, Editor, Modal, Notice, Plugin, PluginSettingTab, normalizePath, requestUrl } from 'obsidian';
 import type { SettingDefinitionItem } from 'obsidian';
-import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchCrossrefWork, parseArxivXML } from './utils';
-import type { BiorxivDetailsResponse, EuropePmcSearchResponse, PaperMetadata } from './utils';
+import { extractDoiFromUrl, buildEuropePmcMetadata, buildCrossrefMetadata, fetchBiorxivDetails, fetchCrossrefWork, parseArxivXML } from './utils';
+import type { EuropePmcSearchResponse, PaperMetadata } from './utils';
 import { generateArticleTemplate } from './templates';
 import { DoiListProgress } from './progress';
 
@@ -148,11 +148,20 @@ export default class DoiSearchPlugin extends Plugin {
 			id: 'retrieve-biorxiv-info',
 			name: 'Biorxiv search',
 			editorCallback: async (editor: Editor) => {
-				const selection = editor.getSelection();
+				const selection = editor.getSelection().trim();
 
-				const query_url = `https://api.biorxiv.org/details/biorxiv/${selection}/na/json`;
-				const response = await requestUrl({ url: query_url, throw: false });
-				const data = response.json as BiorxivDetailsResponse;
+				const data = await fetchBiorxivDetails(selection);
+				if (!data) {
+					new Notice('bioRxiv API is unavailable. Trying Europe PMC and Crossref instead.');
+					try {
+						await this.createArticleFromDoi(selection, editor);
+					} catch (error) {
+						const errorMessage = error instanceof Error ? error.message : String(error);
+						new Notice(`Could not look up this DOI in Europe PMC or Crossref: ${errorMessage}`);
+						console.error(`bioRxiv fallback failed for DOI "${selection}":`, error);
+					}
+					return;
+				}
 
 				if (!data.collection || data.collection.length === 0) {
 					new ErrorNoPaperBiorxiv(this.app).open();
@@ -163,7 +172,7 @@ export default class DoiSearchPlugin extends Plugin {
 				const title = paper.title || "";
 				const abstract = (paper.abstract || "").replace(/\n\n/g, " ");
 				const authors = paper.authors || "";
-				const doi = paper.doi || selection.trim();
+				const doi = paper.doi || selection;
 				const date = paper.date || "";
 				const year = date.split("-")[0];
 

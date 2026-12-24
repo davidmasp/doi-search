@@ -25,7 +25,7 @@ Fetches the selected URL, extracts a DOI from publisher metadata or page text, t
 Looks up the selected arXiv ID via arXiv API, builds a paper note from a template, creates a new file, and replaces the selected ID with a wiki-link.
 
 5. `Biorxiv search`
-Looks up the selected DOI via bioRxiv API, builds a paper note from a template, creates a new file, and replaces the selected DOI with a wiki-link.
+Looks up the selected DOI via bioRxiv API, builds a paper note from a template, creates a new file, and replaces the selected DOI with a wiki-link. If the bioRxiv API is unavailable, it says so and uses the same Europe PMC and Crossref lookup as `Search`.
 
 ## Settings
 
@@ -71,7 +71,7 @@ Every command needs network access. A command sends only the selected text (or t
 | `List search` | Each DOI in the selected list, one request at a time | Same as `Search`: Europe PMC first, then Crossref for any DOI Europe PMC has no record of. |
 | `URL search` | The selected URL | The plugin first requests the URL directly from its own host (for example, the publisher's site), using a browser-like `User-Agent`, and extracts the DOI from the page locally. The extracted DOI then goes to Europe PMC and, if needed, Crossref, as in `Search`. |
 | `Arxiv search` | The selected arXiv ID | [arXiv API](https://info.arxiv.org/help/api/index.html) (`export.arxiv.org/api/query`). |
-| `Biorxiv search` | The selected DOI | [bioRxiv API](https://api.biorxiv.org) (`api.biorxiv.org/details/biorxiv/<doi>`), via Obsidian's HTTP API. |
+| `Biorxiv search` | The selected DOI | [bioRxiv API](https://api.biorxiv.org) (`api.biorxiv.org/details/biorxiv/<doi>`), via Obsidian's HTTP API. If the bioRxiv API is unavailable (a failed request, or an empty or invalid response), the same DOI goes to Europe PMC and, if needed, Crossref, as in `Search`. |
 
 Links in created notes, such as `doi.org` and the full-text links returned by Europe PMC, are only opened if you click them.
 

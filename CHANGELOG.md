@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - The `New files` and `Template file path` settings now appear in Obsidian's settings search. The settings tab uses Obsidian's declarative settings API; names, descriptions, defaults and stored values are unchanged.
+- `Biorxiv search` now falls back to the same Europe PMC and Crossref lookup as `Search` when the bioRxiv API is unavailable, and shows a notice when it does.
+
+### Fixed
+- `Biorxiv search` no longer fails with an uncaught `Unexpected end of JSON input` error when the bioRxiv API returns an error or an empty response.
+- `Biorxiv search` now ignores spaces and line breaks around the selected DOI.
 
 ## [1.3.1] - 2026-12-22
 ### Changed

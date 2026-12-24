@@ -311,6 +311,30 @@ function formatCrossrefAuthor(author: CrossrefAuthor | null): string {
     return `${family} ${initials}`.trim();
 }
 
+// Returns null when bioRxiv cannot give a usable answer: a network failure, an
+// HTTP error, or a body that is empty or not JSON (during outages the API can
+// send an empty body even with status 200). A DOI that bioRxiv does not know
+// still returns a response, with an empty collection.
+export async function fetchBiorxivDetails(doi: string): Promise<BiorxivDetailsResponse | null> {
+    try {
+        const response = await requestUrl({
+            url: `https://api.biorxiv.org/details/biorxiv/${doi}/na/json`,
+            throw: false
+        });
+
+        if (response.status >= 400) {
+            console.warn(`bioRxiv lookup failed for DOI "${doi}": HTTP ${response.status}`);
+            return null;
+        }
+
+        // The json getter parses on access and throws on an empty or invalid body.
+        return (response.json as BiorxivDetailsResponse | null) ?? null;
+    } catch (error) {
+        console.warn(`bioRxiv lookup failed for DOI "${doi}":`, error);
+        return null;
+    }
+}
+
 // Crossref registers DOIs at publication time, so it can resolve very recent
 // articles (e.g. new Cell/Elsevier issues) that Europe PMC has not indexed yet.
 export async function fetchCrossrefWork(doi: string): Promise<CrossrefWork | null> {
