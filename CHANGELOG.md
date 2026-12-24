@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [1.3.2] - 2026-12-24
 ### Added
 - `CONTRIBUTING.md`, stating that outside contributions (including pull requests) are not accepted for now and that forks are welcome, with what the licenses ask of a shared fork. The README links to it, and its License section now says DOI Search is licensed under the MIT License.
 

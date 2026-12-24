@@ -2,7 +2,7 @@
 
 Opinionated Obsidian plugin that creates paper notes from selected identifiers: DOIs, DOI lists, publisher URLs, arXiv IDs, and bioRxiv DOIs. 📄
 
-Current version: `1.3.1`
+Current version: `1.3.2`
 
 Requires Obsidian `1.16.1` or later on desktop. Mobile is not supported.
 
